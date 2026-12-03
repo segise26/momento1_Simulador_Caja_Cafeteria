@@ -220,3 +220,88 @@ function agregarProducto() {
     `ID: ${nuevoId} | ${nombre.trim()} - $${precio} (Stock: ${stock})`
   );
 }
+
+function cerrarCaja() {
+  const confirmar = prompt("¿Está seguro que desea cerrar la caja?\n1. Sí, cerrar turno\n2. No, volver al menú");
+  if (confirmar !== "1") {
+    return;
+  }
+
+  horaSalida = new Date().toLocaleTimeString();
+
+  let totalVentas = 0;
+  let totalGastos = 0;
+  let cantidadVentas = 0;
+
+  movimientos.forEach((m) => {
+    if (m.tipo === "INGRESO") {
+      totalVentas += m.monto;
+      cantidadVentas++;
+    } else if (m.tipo === "EGRESO") {
+      totalGastos += m.monto;
+    }
+  });
+
+  const resumenCierre =
+    `=== CIERRE DE CAJA - CAFETERÍA ===\n` +
+    `Cajero: ${cajeroActivo.nombre}\n` +
+    `Hora de ingreso: ${horaIngreso}\n` +
+    `Hora de salida:  ${horaSalida}\n` +
+    `----------------------------------\n` +
+    `Base inicial:         $${baseInicial}\n` +
+    `Ventas realizadas:    ${cantidadVentas}\n` +
+    `Total ventas:         $${totalVentas}\n` +
+    `Total gastos:         $${totalGastos}\n` +
+    `----------------------------------\n` +
+    `Efectivo en caja:     $${saldoEfectivo}\n` +
+    `En transferencias:    $${saldoTransferencias}\n` +
+    `TOTAL GENERAL:        $${saldoEfectivo + saldoTransferencias}`;
+
+  console.log(resumenCierre);
+  alert(resumenCierre);
+
+  cajaAbierta = false;
+}
+
+function mostrarMenu() {
+  let opcion = "";
+
+  while (cajaAbierta) {
+    opcion = prompt(
+      `=== CAFETERÍA (Cajero: ${cajeroActivo.nombre}) ===\n` +
+      `Efectivo actual: $${saldoEfectivo} | Transferencias: $${saldoTransferencias}\n\n` +
+      `1. Registrar venta\n` +
+      `2. Registrar gasto / salida de caja\n` +
+      `3. Ver movimientos del turno\n` +
+      `4. Agregar nuevo producto al catálogo\n` +
+      `5. Cerrar caja (Arqueo)\n\n` +
+      `Seleccione una opción:`
+    );
+
+    switch (opcion) {
+      case "1":
+        registrarVenta();
+        break;
+      case "2":
+        registrarGasto();
+        break;
+      case "3":
+        verMovimientos();
+        break;
+      case "4":
+        agregarProducto();
+        break;
+      case "5":
+        cerrarCaja();
+        break;
+      default:
+        alert("Opción no válida.");
+    }
+  }
+}
+
+iniciarTurno();
+
+if (cajaAbierta) {
+  mostrarMenu();
+}
